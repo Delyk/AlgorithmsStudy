@@ -215,7 +215,32 @@ TYPED_TEST(GraphTest, RemoveEdgesDir)
     EXPECT_TRUE(this->gDirHard.empty());
 }
 
+// Проверка исключений на добавление дублей и отрицательного веса
 TYPED_TEST(GraphTest, ExceptionTest) {
     EXPECT_ANY_THROW(TypeParam newGr({{1, 1}}));
     EXPECT_ANY_THROW(TypeParam newGr({{1, 1, -199}}));
+}
+
+// Вернуть наиболее связную вершину
+TYPED_TEST(GraphTest, MostCoherent) {
+    EXPECT_ANY_THROW(def.mostCoherent());
+    EXPECT_EQ(gNoDir.mostCoherent(), 2);
+    EXPECT_EQ(gNoDirHard.mostCoherent(), 3);
+    EXPECT_EQ(gDir.mostCoherent(), 3);
+    EXPECT_EQ(gDirHard.mostCoherent(), 4);
+}
+
+// Вернуть наиболее связную вершину после удаления
+TYPED_TEST(GraphTest, MostCoherentRemove) {
+    gNoDir.remove(1, 2);
+    gNoDir.remove(2, 3);
+    EXPECT_ANY_THROW(gNoDir.mostCoherent());
+    gNoDirHard.remove(3, 4);
+    gNoDirHard.remove(3, 1);
+    gNoDirHard.remove(3, 5);
+    EXPECT_EQ(gNoDirHard.mostCoherent(), 4);
+    gDirHard.remove(4, 2);
+    gDirHard.remove(4, 3);
+    gDirHard.remove(4, 5);
+    EXPECT_EQ(gDirHard.mostCoherent(), 3);
 }

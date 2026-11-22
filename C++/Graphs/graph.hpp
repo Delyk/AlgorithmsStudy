@@ -3,6 +3,7 @@
 #include <list>
 #include <unordered_map>
 #include <map>
+#include <optional>
 
 namespace graph
 {
@@ -17,6 +18,7 @@ namespace graph
         virtual int edgeExist(T, T) const = 0;
         virtual void printGraph() const = 0;
         virtual bool empty() const = 0;
+        virtual T mostCoherent() const = 0;
     };
 
     // Список рёбер - каждому ребру соответствуют две его вершины
@@ -42,6 +44,7 @@ namespace graph
         };
 
         std::list<edge> edges;
+        std::unordered_map<T, int> vertex;
 
     public:
         simple_graph(bool directed = false) : directed(directed) {};                       // пустой конструктор
@@ -58,6 +61,7 @@ namespace graph
         std::vector<T> neighbours(T) const override;
         int edgeExist(T, T) const override;
         void printGraph() const override;
+        T mostCoherent() const override;
 
         bool empty() const override;
     };
@@ -151,6 +155,11 @@ namespace graph
         {
             edges.push_back({u, v, w, this->directed});
         }
+        vertex[u]++;
+        if (!directed)
+        {
+            vertex[v]++;
+        }
     }
 
     // Удалить ребро
@@ -162,9 +171,45 @@ namespace graph
             if (e->edgeExist(u, v))
             {
                 edges.erase(e);
+                vertex[u]--;
+                if (!vertex[u])
+                {
+                    vertex.erase(u);
+                }
+                if (!directed)
+                {
+                    vertex[v]--;
+                    if (!vertex[v])
+                    {
+                        vertex.erase(v);
+                    }
+                }
                 return;
             }
         }
+    }
+
+    // Наиболее связная вершина
+    template <typename T>
+    T simple_graph<T>::mostCoherent() const
+    {
+        if (vertex.empty())
+        {
+            throw std::out_of_range("Empty graph\n");
+        }
+        T most = T{};
+        int max = 0;
+        for (auto &[u, w] : vertex)
+        {
+            if (max < w)
+            {
+                max = w;
+                most = u;
+            } else if(w == max) {
+                most = most > u ? most : u;
+            }
+        }
+        return most;
     }
 
     // Получить соседей вершины
@@ -357,6 +402,7 @@ namespace graph
         };
 
         matrix<T> graph;
+        std::unordered_map<T, int> vertex;
 
     public:
         matrix_graph(bool d = false) : directed(d) {}
@@ -373,6 +419,7 @@ namespace graph
         std::vector<T> neighbours(T) const override;
         int edgeExist(T, T) const override;
         void printGraph() const override;
+        T mostCoherent() const override;
 
         bool empty() const override;
     };
@@ -448,15 +495,38 @@ namespace graph
         }
         if (!this->edgeExist(u, v))
             graph[u][v] = w;
+        vertex[u]++;
+        if (!directed)
+        {
+            vertex[v]++;
+        }
     }
 
     // Удалить ребро
     template <typename T>
     void matrix_graph<T>::remove(T u, T v)
     {
+        if(!edgeExist(u, v)) {
+            return;
+        }
         graph.remove(u, v);
         if (!directed)
+        {
             graph.remove(v, u);
+        }
+        vertex[u]--;
+        if (!vertex[u])
+        {
+            vertex.erase(u);
+        }
+        if (!directed)
+        {
+            vertex[v]--;
+            if (!vertex[v])
+            {
+                vertex.erase(v);
+            }
+        }
     }
 
     // Проверка на существование ребра
@@ -511,6 +581,29 @@ namespace graph
         return n;
     }
 
+    // Вернуть наиболее связную вершину
+    template <typename T>
+    T matrix_graph<T>::mostCoherent() const
+    {
+        if (vertex.empty())
+        {
+            throw std::out_of_range("Empty graph\n");
+        }
+        T most = T{};
+        int max = 0;
+        for (auto &[u, w] : vertex)
+        {
+            if (max < w)
+            {
+                most = u;
+                max = w;
+            } else if(w == max) {
+                most = most > u ? most : u;
+            }
+        }
+        return most;
+    }
+
     // Вывести граф
     template <typename T>
     void matrix_graph<T>::printGraph() const
@@ -562,6 +655,7 @@ namespace graph
         std::vector<T> neighbours(T) const override;
         int edgeExist(T, T) const override;
         void printGraph() const override;
+        T mostCoherent() const override;
 
         bool empty() const override;
     };
@@ -723,6 +817,29 @@ namespace graph
         return n;
     }
 
+    // Наиболее связная вершина
+    template <class T>
+    T list_graph<T>::mostCoherent() const
+    {
+        if (graph.empty())
+        {
+            throw std::out_of_range("Empty graph\n");
+        }
+        T most = T{};
+        std::size_t max = 0;
+        for (auto &[u, v] : graph)
+        {
+            if (v.size() > max)
+            {
+                max = v.size();
+                most = u;
+            } else if(v.size() == max) {
+                most = most > u ? most : u;
+            }
+        }
+        return most;
+    }
+
     // Удалить связь
     template <class T>
     void list_graph<T>::remove(T u, T v)
@@ -809,6 +926,8 @@ namespace graph
         std::vector<T> neighbours(T) const;
         int edgeExist(T, T) const;
         void printGraph() const;
+        T mostCoherent() const override;
+
         bool empty() const;
     };
 
@@ -879,7 +998,8 @@ namespace graph
             std::map<int, int> edges_v = matrix.at(v);
             for (auto it_u = edges_u.begin(); it_u != edges_u.end(); it_u++)
             {
-                if(it_u->second < 0) {
+                if (it_u->second < 0)
+                {
                     continue;
                 }
                 for (auto it_v = edges_v.begin(); it_v != edges_v.end(); it_v++)
@@ -928,7 +1048,8 @@ namespace graph
             if (!edges_u.empty())
             {
                 last_u = edges_u.rbegin()->first + 1;
-                if(edges_v.find(last_u) != edges_v.end()) {
+                if (edges_v.find(last_u) != edges_v.end())
+                {
                     last_u = edges_v.rbegin()->first + 1;
                 }
             }
@@ -998,6 +1119,31 @@ namespace graph
         return n;
     }
 
+    //Наиболее связная вершина
+    template<class T>
+    T strange_graph<T>::mostCoherent() const {
+        if(matrix.empty()) {
+            throw std::out_of_range("Empty graph\n");
+        }
+        T most = T{};
+        std::size_t max = 0;
+        for(auto &[u, v] : matrix) {
+            std::size_t out = 0;
+            for(auto& [t, k] : v) {
+                if(k > 0) {
+                    out++;
+                }
+            }
+            if(out > max) {
+                max = out;
+                most = u;
+            } else if(out == max) {
+                most = most > u ? most : u;
+            }
+        }
+        return most;
+    }
+
     // Удалить связь
     template <class T>
     void strange_graph<T>::remove(T u, T v)
@@ -1035,10 +1181,12 @@ namespace graph
                         break;
                     }
                 }
-                if(edges_u.empty()) {
+                if (edges_u.empty())
+                {
                     matrix.erase(matrix.find(u));
                 }
-                if(edges_v.empty()) {
+                if (edges_v.empty())
+                {
                     matrix.erase(matrix.find(v));
                 }
             }
