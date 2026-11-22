@@ -2,6 +2,7 @@
 #include <vector>
 #include <unordered_set>
 #include "graph.hpp"
+#include "graph_algorhythms.hpp"
 using namespace std;
 using namespace graph;
 
@@ -243,4 +244,56 @@ TYPED_TEST(GraphTest, MostCoherentRemove) {
     gDirHard.remove(4, 3);
     gDirHard.remove(4, 5);
     EXPECT_EQ(gDirHard.mostCoherent(), 3);
+}
+
+//Поиск в ширину
+TYPED_TEST(GraphTest, BFS) {
+    EXPECT_ANY_THROW(bfs(def, 3));
+    EXPECT_TRUE(bfs(gNoDir, 1));
+    EXPECT_TRUE(bfs(gNoDirHard, 2));
+    EXPECT_TRUE(bfs(gDir, 3));
+    EXPECT_TRUE(bfs(gDirHard, 2));
+    EXPECT_FALSE(bfs(gNoDir, 4));
+    EXPECT_FALSE(bfs(gNoDirHard, 8));
+    EXPECT_FALSE(bfs(gDir, 4));
+    EXPECT_FALSE(bfs(gDirHard, -19));
+}
+
+//Поиск в ширину (рекурсия)
+TYPED_TEST(GraphTest, BFS_recursive) {
+    EXPECT_ANY_THROW(recursive_bfs(def, 3));
+    EXPECT_TRUE(recursive_bfs(gNoDir, 1));
+    EXPECT_TRUE(recursive_bfs(gNoDirHard, 2));
+    EXPECT_TRUE(recursive_bfs(gDir, 3));
+    EXPECT_TRUE(recursive_bfs(gDirHard, 2));
+    EXPECT_FALSE(recursive_bfs(gNoDir, 4));
+    EXPECT_FALSE(recursive_bfs(gNoDirHard, 8));
+    EXPECT_FALSE(recursive_bfs(gDir, 4));
+    EXPECT_FALSE(recursive_bfs(gDirHard, -19));
+}
+
+//Поиск в длину
+TYPED_TEST(GraphTest, DFS) {
+    EXPECT_ANY_THROW(dfs(def, 3));
+    EXPECT_TRUE(dfs(gNoDir, 1));
+    EXPECT_TRUE(dfs(gNoDirHard, 2));
+    EXPECT_TRUE(dfs(gDir, 3));
+    EXPECT_TRUE(dfs(gDirHard, 2));
+    EXPECT_FALSE(dfs(gNoDir, 4));
+    EXPECT_FALSE(dfs(gNoDirHard, 8));
+    EXPECT_FALSE(dfs(gDir, 4));
+    EXPECT_FALSE(dfs(gDirHard, -19));
+}
+
+//Поиск в длину (рекурсия)
+TYPED_TEST(GraphTest, DFS_recursive) {
+    EXPECT_ANY_THROW(recursive_dfs(def, 3));
+    EXPECT_TRUE(recursive_dfs(gNoDir, 1));
+    EXPECT_TRUE(recursive_dfs(gNoDirHard, 2));
+    EXPECT_TRUE(recursive_dfs(gDir, 3));
+    EXPECT_TRUE(recursive_dfs(gDirHard, 2));
+    EXPECT_FALSE(recursive_dfs(gNoDir, 4));
+    EXPECT_FALSE(recursive_dfs(gNoDirHard, 8));
+    EXPECT_FALSE(recursive_dfs(gDir, 4));
+    EXPECT_FALSE(recursive_dfs(gDirHard, -19));
 }

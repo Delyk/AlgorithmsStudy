@@ -4,11 +4,11 @@
 using namespace graph;
 
 //Поиск в ширину
-std::vector<int> bfs(basic_graph<int>&, int);
+bool bfs(basic_graph<int>&, int);
 
-std::vector<int> recursive_bfs(basic_graph<int>&, int);
+bool recursive_bfs(basic_graph<int>&, int);
 
 //Поиск в глубину
-std::vector<int> dfs(basic_graph<int>&, int);
+bool dfs(basic_graph<int>&, int);
 
-std::vector<int> recursive_dfs(basic_graph<int>&, int);
+bool recursive_dfs(basic_graph<int>&, int);
