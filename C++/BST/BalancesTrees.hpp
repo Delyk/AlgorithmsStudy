@@ -18,11 +18,12 @@ class ABL
 
     shared_ptr<node> head;
 
+    bool balance(shared_ptr<node>);
     shared_ptr<node> find(T);
     void fixH(shared_ptr<node> n);
     void rotateLeft(shared_ptr<node>);
     void rotateRight(shared_ptr<node>);
-    
+
 public:
     // Конструкторы
     ABL() : head(nullptr) {}
@@ -38,7 +39,7 @@ public:
     {
         friend class ABL;
         shared_ptr<node> n = nullptr;
-        explicit iterator(*n) : n(make_shared<node>(n)) {}
+        explicit iterator(node *n) : n(n) {}
 
     public:
         using iterator_category = std::forward_iterator_tag;
@@ -119,9 +120,19 @@ public:
 
 //*** Методы АВЛ-дерева ***/
 
+// Конструктор списка
+template <class T>
+ABL<T>::ABL(initializer_list<T> l)
+{
+    for (auto t : l)
+    {
+        add(t);
+    }
+}
+
 // Найти ноду куда можно вставить ключ
 template <class T>
-shared_ptr<ABL<T>::node> ABL<T>::find(T k)
+shared_ptr<typename ABL<T>::node> ABL<T>::find(T k)
 {
     if (!head)
         return head;
@@ -144,55 +155,76 @@ shared_ptr<ABL<T>::node> ABL<T>::find(T k)
                 return cur;
             }
         }
-        else
-            (k > cur->k)
+        else if (k > cur->k)
+        {
+            if (cur->r)
             {
-                if (cur->r)
-                {
-                    cur = cur->r;
-                }
-                else
-                {
-                    return cur;
-                }
+                cur = cur->r;
             }
+            else
+            {
+                return cur;
+            }
+        }
     }
-    return nullptr;
+    return cur;
 }
 
-//Восстановить фактор баланса
-template<class T>
-void ABL<T>::fixH(shared_ptr<node> n) {
-    int add = 0;
-    if(n->l && n->r) {
-        add = n->l->bf + n->r->bf;
-    } else if(n->l) {
-        add = n->l->bf;
-    } else if(n->r) {
-        add = n->r->bf;
+// Сбалансировать
+template <class T>
+bool ABL<T>::balance(shared_ptr<node> cur)
+{
+    if (cur->bf >= 2) // Если баланс нарушен, то делаем повороты
+    {
+        rotateLeft(cur);
+        return true;
     }
-    n->bf+=add;
+    if (cur->bf <= -2)
+    {
+        rotateRight(cur);
+        return true;
+    }
+    return false;
 }
 
-//Повернуть влево
-template<class T>
-void ABL<T>::rotateLeft(shared_ptr<node> n) {
+// Восстановить фактор баланса
+template <class T>
+void ABL<T>::fixH(shared_ptr<node> n)
+{
+    n->bf = 0;
+}
+
+// Повернуть влево
+template <class T>
+void ABL<T>::rotateRight(shared_ptr<node> n)
+{
     shared_ptr<node> p = n->p;
-    n->p = n->r; //Родитель ноды это правый потомок
-    n->r = n->p->l; //Правый потомок теперь это левый потомок правого потомка
-    n->p->l = n; //Левый потомок бывшего правого потомка это бывший родитель
-    n->p->p = p; //Родитель нового родителя это родитель старого родителя
+    if (p == head)
+    {
+        head = n;
+    }
+    n->p = p->p; // Новый родитель это старый родитель родителя
+    p->p = n;    // Старый родитель это текущая нода теперь
+    p->l = n->r; // Левая нода старого родителя это бывшая правая нода нового родителя
+    p->l->p = p; // Заменяем родителя левой ноды на нового
+    n->r = p;    // Правая нода нового родителя это старый родитель
     fixH(n);
 }
 
-//Повернуть вправо
-template<class T>
-void ABL<T>::rotateRight(shared_ptr<node> n) {
+// Повернуть вправо
+template <class T>
+void ABL<T>::rotateLeft(shared_ptr<node> n)
+{
     shared_ptr<node> p = n->p;
-    n->p = n->r; //Новый родитель это левый потомок
-    n->l = n->p->r //Левый потомок это бывший правый потомок нового родителя
-    n->p->r = n; //Правый потомок нового родителя это бывший родитель
-    n->p->p = p; //Родитель нового родителя это бывший родитель старого родителя
+    if (p == head)
+    {
+        head = n;
+    }
+    n->p = p->p; // Новый родитель это старый родитель родителя
+    p->p = n;    // Старый родитель это текущая нода теперь
+    p->r = n->l; // Правая нода старого родителя это бывшая левая нода нового родителя
+    p->r->p = p; // Заменяем родителя правой ноды на нового
+    n->l = p;    // Левая нода нового родителя это старый родитель
     fixH(n);
 }
 
@@ -200,7 +232,7 @@ void ABL<T>::rotateRight(shared_ptr<node> n) {
 template <class T>
 void ABL<T>::add(T k)
 {
-    shared_ptr<node> n(k);
+    shared_ptr<node> n = make_shared<node>(k);
     if (!head)
     {
         head = n;
@@ -232,24 +264,18 @@ void ABL<T>::add(T k)
             // Если баланс сохранился - выходим
             break;
 
-        if (cur->bf >= 2) // Если баланс нарушен, то делаем повороты
+        if (balance(cur))
         {
-            rotateRight(cur);
-            break;
-        }
-        if (cur->bf <= -2)
-        {
-            rotateLeft(cur);
             break;
         }
 
         if (cur->p->l == cur)
         { // Если мы пришли слева, то отнимаем
-            add = -1;
+            add--;
         }
         else if (cur->p->r == cur)
         { // Если справа, то прибавляем
-            add = 1;
+            add++;
         }
         cur = cur->p;
     }
