@@ -23,6 +23,10 @@ class ABL
     void fixH(shared_ptr<node> n);
     void rotateLeft(shared_ptr<node>);
     void rotateRight(shared_ptr<node>);
+    shared_ptr<node> next(shared_ptr<node>);
+    shared_ptr<node> prev(shared_ptr<node>);
+    shared_ptr<node> min(shared_ptr<node>);
+    shared_ptr<node> max(shared_ptr<node>);
 
 public:
     // Конструкторы
@@ -130,6 +134,25 @@ ABL<T>::ABL(initializer_list<T> l)
     }
 }
 
+//Поиск минимума
+template<class T>
+shared_ptr<typename ABL<T>::node> ABL<T>::min(shared_ptr<node> n) {
+    while(n->left) {
+        n = n->left;
+    }
+    return n;
+}
+
+
+//Поиск максимума
+template<class T>
+shared_ptr<typename ABL<T>::node> ABL<T>::max(shared_ptr<node> n) {
+    while(n->right) {
+        n = n->right;
+    }
+    return n;
+}
+
 // Найти ноду куда можно вставить ключ
 template <class T>
 shared_ptr<typename ABL<T>::node> ABL<T>::find(T k)
@@ -176,12 +199,22 @@ bool ABL<T>::balance(shared_ptr<node> cur)
 {
     if (cur->bf >= 2) // Если баланс нарушен, то делаем повороты
     {
-        rotateLeft(cur);
+        if(cur->r) {
+            if(cur->r->bf < 0) {
+                rotateRight(cur->r);
+            }
+        }
+        rotateLeft(cur); //Малый левый поворот
         return true;
     }
     if (cur->bf <= -2)
     {
-        rotateRight(cur);
+        if(cur->l) {
+            if(cur->l->bf > 0) {
+                rotateLeft(cur->l);
+            }
+        }
+        rotateRight(cur); //Малый правый поворот
         return true;
     }
     return false;
@@ -191,7 +224,18 @@ bool ABL<T>::balance(shared_ptr<node> cur)
 template <class T>
 void ABL<T>::fixH(shared_ptr<node> n)
 {
-    n->bf = 0;
+    if(!n) {
+        return;
+    }
+    if(n->l && n->r) {
+        n->bf = n->l->bf+n->r->bf;
+    } else if(n->l) {
+        n->bf=(n->l->bf-1);
+    } else if(n->r) {
+        n->bf=(n->r->bf+1);
+    } else {
+        n->bf = 0;
+    }
 }
 
 // Повернуть влево
@@ -199,16 +243,18 @@ template <class T>
 void ABL<T>::rotateRight(shared_ptr<node> n)
 {
     shared_ptr<node> p = n->p;
-    if (p == head)
-    {
-        head = n;
+    shared_ptr<node> l = n->l;
+    n->l = l->r;
+    n->p = l;
+    l->p = p;
+    l->r = n;
+    if(!p) {
+        head = l;
+    } else {
+        p->r = l;
     }
-    n->p = p->p; // Новый родитель это старый родитель родителя
-    p->p = n;    // Старый родитель это текущая нода теперь
-    p->l = n->r; // Левая нода старого родителя это бывшая правая нода нового родителя
-    p->l->p = p; // Заменяем родителя левой ноды на нового
-    n->r = p;    // Правая нода нового родителя это старый родитель
     fixH(n);
+    fixH(l);
 }
 
 // Повернуть вправо
@@ -216,16 +262,18 @@ template <class T>
 void ABL<T>::rotateLeft(shared_ptr<node> n)
 {
     shared_ptr<node> p = n->p;
-    if (p == head)
-    {
-        head = n;
+    shared_ptr<node> r = n->r;
+    n->r = r->l; //Правая нода бывшего родителя это левая нода правого потомка
+    n->p = r; //Меняем места родителя и правого потомка
+    r->p = p;
+    r->l = n; //Левый потомок бывшего правого потомка это старый родитель
+    if(!p) {
+        head = r;
+    } else {
+        p->l = r;
     }
-    n->p = p->p; // Новый родитель это старый родитель родителя
-    p->p = n;    // Старый родитель это текущая нода теперь
-    p->r = n->l; // Правая нода старого родителя это бывшая левая нода нового родителя
-    p->r->p = p; // Заменяем родителя правой ноды на нового
-    n->l = p;    // Левая нода нового родителя это старый родитель
     fixH(n);
+    fixH(r);
 }
 
 // Добавить ноду
@@ -257,7 +305,7 @@ void ABL<T>::add(T k)
     }
 
     shared_ptr<node> cur = where;
-    while (cur->p)
+    while (1)
     { // Пересчитываем балансы
         cur->bf += add;
         if (cur->bf == 0)
@@ -269,13 +317,17 @@ void ABL<T>::add(T k)
             break;
         }
 
+        if(!cur->p) {
+            break;
+        }
+
         if (cur->p->l == cur)
         { // Если мы пришли слева, то отнимаем
-            add--;
+            add = -1;
         }
         else if (cur->p->r == cur)
         { // Если справа, то прибавляем
-            add++;
+            add = 1;
         }
         cur = cur->p;
     }

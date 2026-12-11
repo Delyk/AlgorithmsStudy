@@ -3,8 +3,10 @@
 using namespace std;
 
 class ABL_test : public ::testing::Test {
-    ABL<int> small_left{10, 5, 20, 15, 30, 40};
-    ABL<int> small_right{15, 10, 20, 5, 12, 2};
+    ABL<int> small_right{30, 40, 50, 60};
+    ABL<int> small_left{30, 20, 10, 5};
+    ABL<int> big_right{30, 40, 35};
+    ABL<int> big_left{30, 20, 25};
     void SetUp() override {
 
     }
