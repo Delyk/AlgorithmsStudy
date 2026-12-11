@@ -137,8 +137,8 @@ ABL<T>::ABL(initializer_list<T> l)
 //Поиск минимума
 template<class T>
 shared_ptr<typename ABL<T>::node> ABL<T>::min(shared_ptr<node> n) {
-    while(n->left) {
-        n = n->left;
+    while(n->l) {
+        n = n->l;
     }
     return n;
 }
@@ -147,10 +147,38 @@ shared_ptr<typename ABL<T>::node> ABL<T>::min(shared_ptr<node> n) {
 //Поиск максимума
 template<class T>
 shared_ptr<typename ABL<T>::node> ABL<T>::max(shared_ptr<node> n) {
-    while(n->right) {
-        n = n->right;
+    while(n->r) {
+        n = n->r;
     }
     return n;
+}
+
+//Поиск следующего по возрастанию
+template<class T>
+shared_ptr<typename ABL<T>::node> ABL<T>::next(shared_ptr<node> n) {
+    if(n->r) {
+        return min(n->r);
+    }
+    shared_ptr<node> k = n->p;
+    while(k && n == k.r) {
+        n = k;
+        k = k->p;
+    }
+    return k;
+}
+
+//Поиск предыдущего по убыванию
+template<class T>
+shared_ptr<typename ABL<T>::node> ABL<T>::prev(shared_ptr<node> n) {
+    if(n->l) {
+        return max(n->l);
+    }
+    shared_ptr<node> k = n->p;
+    while(k && n == k.l) {
+        n = k;
+        k = k->p;
+    }
+    return k;
 }
 
 // Найти ноду куда можно вставить ключ
