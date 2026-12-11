@@ -332,3 +332,41 @@ void ABL<T>::add(T k)
         cur = cur->p;
     }
 }
+
+//Удалить ноду
+template<class T>
+void ABL<T>::remove(T k) {
+    shared_ptr<node> n = find(n);
+    if(!n) {
+        return;
+    }
+    shared_ptr<node> p = n->p;
+    if(!n->l && !n->r) {
+        if(p->l == n) {
+            p->l = nullptr;
+        }
+        if(p->r == n) {
+            p->r = nullptr;
+        }
+       
+    } else if(!n->l || !n->r) {
+        if(!n->l) {
+            if(p->l == n) {
+                p->l = n->r;
+            } else if(p->r == n) {
+                p->r = n->r;
+            }
+            n->r->p = p;
+        } else {
+            if(p->r == n) {
+                p->l = n->l;
+            } else if(p->l == n) {
+                p->r = n->l;
+            }
+            n->l->p = p;
+        }
+    } else {
+
+    }
+    n = nullptr;
+} 
