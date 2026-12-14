@@ -24,10 +24,10 @@ class ABL
     void fixHeight(shared_ptr<node>);
     void rotateLeft(shared_ptr<node>);
     void rotateRight(shared_ptr<node>);
-    shared_ptr<node> next(shared_ptr<node>);
-    shared_ptr<node> prev(shared_ptr<node>);
-    shared_ptr<node> min(shared_ptr<node>);
-    shared_ptr<node> max(shared_ptr<node>);
+    static shared_ptr<node> next(shared_ptr<node>);
+    static shared_ptr<node> prev(shared_ptr<node>);
+    static shared_ptr<node> min(shared_ptr<node>);
+    static shared_ptr<node> max(shared_ptr<node>);
 
 public:
     // Конструкторы
@@ -44,7 +44,7 @@ public:
     {
         friend class ABL;
         shared_ptr<node> n = nullptr;
-        explicit iterator(node *n) : n(n) {}
+        explicit iterator(shared_ptr<node> n) : n(n) {}
 
     public:
         using iterator_category = std::bidirectional_iterator_tag;
@@ -59,7 +59,7 @@ public:
         pointer operator->() const { return make_shared<T>(n->k); }
         iterator &operator++()
         {
-            next(n);
+            n = ABL::next(n);
             return *this;
         }
         iterator operator++(int)
@@ -70,7 +70,7 @@ public:
         }
         iterator &operator--()
         {
-            prev(n);
+            n = ABL::prev(n);
             return *this;
         }
         iterator operator--(int)
@@ -80,15 +80,15 @@ public:
             return t;
         }
 
-        friend bool operator==(const iterator &a, const iterator &b) { return a->n->k == b->n->k; }
+        friend bool operator==(const iterator &a, const iterator &b) { return a.n == b.n; }
         friend bool operator!=(const iterator &a, const iterator &b) { return !(a == b); }
     };
 
     class const_iterator
     {
-        friend class List;
-        const shared_ptr<node> n = nullptr;
-        explicit const_iterator(const node *n) : n(make_shared<node>(n)) {}
+        friend class ABL;
+        shared_ptr<node> n = nullptr;
+        explicit const_iterator(shared_ptr<node> n) : n(n) {}
 
     public:
         using iterator_category = std::bidirectional_iterator_tag;
@@ -104,7 +104,7 @@ public:
         pointer operator->() const { return make_shared<T>(n->k); }
         const_iterator &operator++()
         {
-            next(n);
+            n = ABL::next(n);
             return *this;
         }
         const_iterator operator++(int)
@@ -115,7 +115,7 @@ public:
         }
         const_iterator &operator--()
         {
-            prev(n);
+            n = ABL::prev(n);
             return *this;
         }
         const_iterator operator--(int)
@@ -125,18 +125,16 @@ public:
             return t;
         }
 
-        friend bool operator==(const const_iterator &a, const const_iterator &b) { return a->n->k == b->n->k; }
+        friend bool operator==(const const_iterator &a, const const_iterator &b) { return a.n == b.n; }
         friend bool operator!=(const const_iterator &a, const const_iterator &b) { return !(a == b); }
     };
 
-    iterator begin() noexcept { return iterator(min(head)); }
+    iterator begin() noexcept { return iterator(ABL::min(head)); }
     iterator end() noexcept { return iterator(nullptr); }
-    iterator rbegin() noexcept {return iterator(max(head));}
+    iterator rbegin() noexcept { return iterator(ABL::max(head)); }
     iterator rend() noexcept { return iterator(nullptr); }
-    const_iterator begin() const noexcept { return const_iterator(min(head)); }
+    const_iterator begin() const noexcept { return const_iterator(ABL::min(head)); }
     const_iterator end() const noexcept { return const_iterator(nullptr); }
-    const_iterator rbegin() noexcept {return iterator(max(head));}
-    const_iterator rend() noexcept { return iterator(nullptr); }
     const_iterator cbegin() const noexcept { return begin(); }
     const_iterator cend() const noexcept { return end(); }
 
@@ -161,33 +159,40 @@ ABL<T>::ABL(initializer_list<T> l)
     }
 }
 
-//Конструктор копирования
+// Конструктор копирования
 template <class T>
-ABL<T>::ABL(const ABL<T>& other) {
-    for(auto n : other) {
+ABL<T>::ABL(const ABL<T> &other)
+{
+    for (auto n : other)
+    {
         add(n);
     }
 }
 
-//Конструктор перемещения
+// Конструктор перемещения
 template <class T>
-ABL<T>::ABL(ABL<T>&& other) noexcept {
+ABL<T>::ABL(ABL<T> &&other) noexcept
+{
     head = other.head;
     other.head = nullptr;
 }
 
-//Присваивание с копированием
+// Присваивание с копированием
 template <class T>
-ABL<T>& ABL<T>::operator=(const ABL<T>& other) {
-    for(auto n : other) {
+ABL<T> &ABL<T>::operator=(const ABL<T> &other)
+{
+    head = nullptr;
+    for (auto n : other)
+    {
         add(n);
     }
     return *this;
 }
 
-//Присваивание с перемещением
+// Присваивание с перемещением
 template <class T>
-ABL<T>& ABL<T>::operator=(ABL<T>&& other) noexcept {
+ABL<T> &ABL<T>::operator=(ABL<T> &&other) noexcept
+{
     head = other.head;
     other.head = nullptr;
     return *this;
@@ -197,6 +202,10 @@ ABL<T>& ABL<T>::operator=(ABL<T>&& other) noexcept {
 template <class T>
 shared_ptr<typename ABL<T>::node> ABL<T>::min(shared_ptr<node> n)
 {
+    if (!n)
+    {
+        return nullptr;
+    }
     while (n->l)
     {
         n = n->l;
@@ -208,6 +217,10 @@ shared_ptr<typename ABL<T>::node> ABL<T>::min(shared_ptr<node> n)
 template <class T>
 shared_ptr<typename ABL<T>::node> ABL<T>::max(shared_ptr<node> n)
 {
+    if (!n)
+    {
+        return nullptr;
+    }
     while (n->r)
     {
         n = n->r;
@@ -215,21 +228,33 @@ shared_ptr<typename ABL<T>::node> ABL<T>::max(shared_ptr<node> n)
     return n;
 }
 
-//Минимум
+// Минимум
 template <class T>
-T ABL<T>::min() const {
+T ABL<T>::min() const
+{
+    if (!head)
+    {
+        throw out_of_range("EMPTY TREE\n");
+    }
     shared_ptr<node> n = head;
-    while(n->l) {
+    while (n->l)
+    {
         n = n->l;
     }
     return n;
 }
 
-//Максимум
+// Максимум
 template <class T>
-T ABL<T>::max() const {
+T ABL<T>::max() const
+{
+    if (!head)
+    {
+        throw out_of_range("EMPTY TREE\n");
+    }
     shared_ptr<node> n = head;
-    while(n->r) {
+    while (n->r)
+    {
         n = n->r;
     }
     return n;
@@ -244,7 +269,7 @@ shared_ptr<typename ABL<T>::node> ABL<T>::next(shared_ptr<node> n)
         return min(n->r);
     }
     shared_ptr<node> k = n->p;
-    while (k && n == k.r)
+    while (k && n == k->r)
     {
         n = k;
         k = k->p;
@@ -311,10 +336,12 @@ shared_ptr<typename ABL<T>::node> ABL<T>::find(shared_ptr<node> t)
 }
 
 // Найти значение
-template<class T>
-bool ABL<T>::find(T k) const {
+template <class T>
+bool ABL<T>::find(T k) const
+{
     shared_ptr<node> m = make_shared<node>(k);
-    if(find(m)) {
+    if (find(m))
+    {
         return true;
     }
     return false;
@@ -324,223 +351,47 @@ bool ABL<T>::find(T k) const {
 template <class T>
 bool ABL<T>::balance(shared_ptr<node> cur)
 {
-    if (cur->bf >= 2) // Если баланс нарушен, то делаем повороты
-    {
-        if (cur->r)
-        {
-            if (cur->r->bf < 0)
-            {
-                rotateRight(cur->r);
-            }
-        }
-        rotateLeft(cur); // Малый левый поворот
-        return true;
-    }
-    if (cur->bf <= -2)
-    {
-        if (cur->l)
-        {
-            if (cur->l->bf > 0)
-            {
-                rotateLeft(cur->l);
-            }
-        }
-        rotateRight(cur); // Малый правый поворот
-        return true;
-    }
-    return false;
+
 }
 
 // Восстановить фактор баланса
 template <class T>
 void ABL<T>::fixH(shared_ptr<node> n)
 {
-    if (!n)
-    {
-        return;
-    }
-    if (n->l && n->r)
-    {
-        n->bf = n->l->bf + n->r->bf;
-    }
-    else if (n->l)
-    {
-        n->bf = (n->l->bf - 1);
-    }
-    else if (n->r)
-    {
-        n->bf = (n->r->bf + 1);
-    }
-    else
-    {
-        n->bf = 0;
-    }
+
 }
 
-//Восстановить баланс всей ветки
+// Восстановить баланс всей ветки
 template <class T>
-void ABL<T>::fixHeight(shared_ptr<node> n) {
-    while(n->p) {
-        fixH(n);
-        balance(n);
-        n = n->p;
-    }
+void ABL<T>::fixHeight(shared_ptr<node> n)
+{
+
 }
 
 // Повернуть влево
 template <class T>
 void ABL<T>::rotateRight(shared_ptr<node> n)
 {
-    shared_ptr<node> p = n->p;
-    shared_ptr<node> l = n->l;
-    n->l = l->r;
-    n->p = l;
-    l->p = p;
-    l->r = n;
-    if (!p)
-    {
-        head = l;
-    }
-    else
-    {
-        p->r = l;
-    }
-    fixH(n);
-    fixH(l);
+
 }
 
 // Повернуть вправо
 template <class T>
 void ABL<T>::rotateLeft(shared_ptr<node> n)
 {
-    shared_ptr<node> p = n->p;
-    shared_ptr<node> r = n->r;
-    n->r = r->l; // Правая нода бывшего родителя это левая нода правого потомка
-    n->p = r;    // Меняем места родителя и правого потомка
-    r->p = p;
-    r->l = n; // Левый потомок бывшего правого потомка это старый родитель
-    if (!p)
-    {
-        head = r;
-    }
-    else
-    {
-        p->l = r;
-    }
-    fixH(n);
-    fixH(r);
+
 }
 
 // Добавить ноду
 template <class T>
 void ABL<T>::add(T k)
 {
-    shared_ptr<node> n = make_shared<node>(k);
-    if (!head)
-    {
-        head = n;
-        return;
-    }
 
-    shared_ptr<node> where = find(n); // Найти свободную ноду для добавления
-    if (!where)
-        return;
-
-    n->p = where;     // Добавляем родителя новой ноде
-    if (k > where->k) // Добавляем новую ноду в дерево
-    {
-        where->r = n;
-    }
-    else
-    {
-        where->l = n;
-    }
-
-    fixHeight(where);
 }
 
 // Удалить ноду
 template <class T>
 void ABL<T>::remove(T k)
 {
-    shared_ptr<node> m = make_shared<node>(k);
-    shared_ptr<node> n = find(m);
-    if (!n)
-    {
-        return;
-    }
-    shared_ptr<node> p = n->p;
-    shared_ptr<node> added = nullptr;
-    if (!n->l && !n->r)
-    {
-        if (p->l == n)
-        {
-            p->l = nullptr;
-        }
-        if (p->r == n)
-        {
-            p->r = nullptr;
-        }
-        n = nullptr;
-    }
-    else if (!n->l || !n->r)
-    {
-        if (!n->l)
-        {
-            if (p->l == n)
-            {
-                p->l = n->r;
-                added = p->l;
-            }
-            else if (p->r == n)
-            {
-                p->r = n->r;
-                added=p->r
-            }
-            added->p = p;
-        }
-        else
-        {
-            if (p->r == n)
-            {
-                p->l = n->l;
-                added = p->l;
-            }
-            else if (p->l == n)
-            {
-                p->r = n->l;
-                added = p->l;
-            }
-            added->p = p;
-        }
-        n = nullptr;
-    }
-    else
-    {
-        shared_ptr<node> next = next(n);
-        n->k = next->k;
-        if (next->p->l == next)
-        {
-            next->p->l = next->r;
-            if (next->p->l)
-            {
-                next->p->l->p = next->p;
-            }
-            added = next->p->l;
-        }
-        else if (next->p->r == next)
-        {
-            next->p->r = next->l;
-            if (next->p->r)
-            {
-                next->p->r->p = next->p;
-            }
-            added = next->p->r;
-        }
-    }
-    if(added) {
-        fixHeight(added);
-    } else {
-        fixHeight(p);
-    }
+
 }
