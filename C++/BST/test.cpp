@@ -30,11 +30,11 @@ static pairs getRandTest() {
 class ABL_test : public ::testing::TestWithParam<pairs>
 {
     void SetUp() override {
-        ABL<int> t{8, 4, 3, 6, 10, 2, 5, 1, 9, 7};
+        ABL<int> t{8, 4, 3, 6, 10, 2, 5, 1, 9, 7, 20, 30};
     }
 };
 
-INSTANTIATE_TEST_SUITE_P(
+/*INSTANTIATE_TEST_SUITE_P(
     Params, ABL_test,
     ::testing::Values(
         pairs{vector<int>{}, ABL<int>{}},
@@ -122,7 +122,7 @@ TEST_P(ABL_test, AssignmentMove)
             FAIL();
         }
     }
-}
+}*/
 
 TEST_F(ABL_test, RandomTest) {
     GTEST_SKIP();

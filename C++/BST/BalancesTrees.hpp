@@ -349,49 +349,157 @@ bool ABL<T>::find(T k) const
 
 // Сбалансировать
 template <class T>
-bool ABL<T>::balance(shared_ptr<node> cur)
+bool ABL<T>::balance(shared_ptr<node> n)
 {
-
+    if (n->bf <= -2)
+    {
+        if (n->l->bf > 0)
+        {
+            rotateLeft(n->l);
+        }
+        rotateRight(n);
+        return true;
+    }
+    else if (n->bf >= 2)
+    {
+        if (n->r->bf < 0)
+        {
+            rotateRight(n->r);
+        }
+        rotateLeft(n);
+        return true;
+    }
+    return false;
 }
 
 // Восстановить фактор баланса
 template <class T>
 void ABL<T>::fixH(shared_ptr<node> n)
 {
-
+    if (n->l && n->r)
+    {
+        n->bf = n->l->bf + n->r->bf;
+    }
+    else if (n->l)
+    {
+        n->bf = n->l->bf - 1;
+    }
+    else if (n->r)
+    {
+        n->bf = n->r->bf + 1;
+    }
+    else
+    {
+        n->bf = 0;
+    }
 }
 
 // Восстановить баланс всей ветки
 template <class T>
 void ABL<T>::fixHeight(shared_ptr<node> n)
 {
+    while (n)
+    {
+        if (balance(n))
+        {
+            if (!n->p->bf)
+            {
+                break;
+            }
+        }
+        if (n->p)
+        {
 
+            if (n == n->p->l)
+            {
+                n->p->bf--;
+            }
+            else if (n == n->p->r)
+            {
+                n->p->bf++;
+            }
+            if (!n->p->bf)
+            {
+                break;
+            }
+        }
+        n = n->p;
+    }
 }
 
 // Повернуть влево
 template <class T>
 void ABL<T>::rotateRight(shared_ptr<node> n)
 {
-
+    shared_ptr<node> l = n->l;
+    shared_ptr<node> p = n->p;
+    n->l = l->r;
+    n->p = l;
+    l->r = n;
+    l->p = p;
+    fixH(n);
+    fixH(l);
+    if (n == head)
+    {
+        head = l;
+    }
 }
 
 // Повернуть вправо
 template <class T>
 void ABL<T>::rotateLeft(shared_ptr<node> n)
 {
-
+    shared_ptr<node> r = n->r;
+    shared_ptr<node> p = n->p;
+    n->r = r->l;
+    n->p = r;
+    r->l = n;
+    r->p = p;
+    fixH(n);
+    fixH(r);
+    if (n == head)
+    {
+        head = r;
+    }
 }
 
 // Добавить ноду
 template <class T>
 void ABL<T>::add(T k)
 {
+    shared_ptr<node> n = make_shared<node>(k);
 
+    if (!head)
+    {
+        head = n;
+        return;
+    }
+
+    shared_ptr<node> where = find(n);
+    if (k > where->k)
+    {
+        where->r = n;
+        where->bf++;
+    }
+    else if (k < where->k)
+    {
+        where->l = n;
+        where->bf--;
+    }
+    else
+    {
+        return;
+    }
+    n->p = where;
+
+    if (where->bf)
+    {
+        fixHeight(where);
+    }
 }
 
 // Удалить ноду
 template <class T>
 void ABL<T>::remove(T k)
 {
-
 }
