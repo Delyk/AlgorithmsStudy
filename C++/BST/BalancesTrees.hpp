@@ -19,7 +19,7 @@ class ABL
     shared_ptr<node> head = nullptr;
 
     bool balance(shared_ptr<node>);
-    shared_ptr<node> find(shared_ptr<node>);
+    shared_ptr<node> find(shared_ptr<node>) const;
     void fixH(shared_ptr<node>);
     void fixHeight(shared_ptr<node>);
     void rotateLeft(shared_ptr<node>);
@@ -241,7 +241,7 @@ T ABL<T>::min() const
     {
         n = n->l;
     }
-    return n;
+    return n->k;
 }
 
 // Максимум
@@ -257,7 +257,7 @@ T ABL<T>::max() const
     {
         n = n->r;
     }
-    return n;
+    return n->k;
 }
 
 // Поиск следующего по возрастанию
@@ -296,7 +296,7 @@ shared_ptr<typename ABL<T>::node> ABL<T>::prev(shared_ptr<node> n)
 
 // Найти ноду куда можно вставить ключ
 template <class T>
-shared_ptr<typename ABL<T>::node> ABL<T>::find(shared_ptr<node> t)
+shared_ptr<typename ABL<T>::node> ABL<T>::find(shared_ptr<node> t) const
 {
     T k = t->k;
     if (!head)
@@ -339,10 +339,39 @@ shared_ptr<typename ABL<T>::node> ABL<T>::find(shared_ptr<node> t)
 template <class T>
 bool ABL<T>::find(T k) const
 {
-    shared_ptr<node> m = make_shared<node>(k);
-    if (find(m))
+    if(!head) {
+        throw(std::out_of_range("EMPTY TREE\n"));
+    }
+    shared_ptr<node> cur = head;
+
+    while (cur)
     {
-        return true;
+        if (k == cur->k)
+        {
+            return true;
+        }
+        if (k < cur->k)
+        {
+            if (cur->l)
+            {
+                cur = cur->l;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        else if (k > cur->k)
+        {
+            if (cur->r)
+            {
+                cur = cur->r;
+            }
+            else
+            {
+                return false;
+            }
+        }
     }
     return false;
 }
@@ -434,9 +463,17 @@ void ABL<T>::rotateRight(shared_ptr<node> n)
     shared_ptr<node> l = n->l;
     shared_ptr<node> p = n->p;
     n->l = l->r;
+    if (n->l)
+        n->l->p = n;
     n->p = l;
     l->r = n;
     l->p = p;
+    if (p) {
+        if(p->l == n)
+            p->l = l;
+        else if(p->r == n)
+            p->r = l;
+    }
     fixH(n);
     fixH(l);
     if (n == head)
@@ -452,9 +489,18 @@ void ABL<T>::rotateLeft(shared_ptr<node> n)
     shared_ptr<node> r = n->r;
     shared_ptr<node> p = n->p;
     n->r = r->l;
+    if (n->r)
+        n->r->p = n;
     n->p = r;
     r->l = n;
     r->p = p;
+    if (p) {
+        if(p->r == n)
+            p->r = r;
+        else if(p->l == n)
+            p->l = r;
+    }
+
     fixH(n);
     fixH(r);
     if (n == head)
