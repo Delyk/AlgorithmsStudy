@@ -434,6 +434,9 @@ void ABL<T>::fixHeight(shared_ptr<node> n)
             if (!n->p->bf)
             {
                 break;
+            } else {
+                n = n->p;
+                continue;
             }
         }
         if (n->p)

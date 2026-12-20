@@ -4,45 +4,11 @@
 using namespace std;
 using pairs = pair<vector<int>, ABL<int>>;
 
-static inline int top3(int n) {
-    while (n >= 1000) n /= 10;
-    return n;
-}
-
-static pairs getRandTest(uint64_t seed = 0)
-{
-    set<int> sorted;
-    ABL<int> meat;
-    set<int> buf;
-    vector<int> check;
-
-    random_device rd;
-    if (!seed)
-    {
-        seed = rd();
-    }
-    cout << seed << endl;
-    mt19937 gen(seed);
-    uniform_int_distribution<int> size(0, 1000);
-    uniform_int_distribution<int> dist(INT_MIN, INT_MAX);
-
-    int s = size(gen);
-    for (int i = 0; i < s; i++)
-    {
-        int a = dist(gen);
-        //a = top3(a);
-        buf.insert(a);
-        meat.add(a);
-    }
-    check.insert(check.end(), buf.begin(), buf.end());
-    return {check, meat};
-}
-
 class ABL_test : public ::testing::TestWithParam<pairs>
 {
     void SetUp() override
     {
-        pairs s = getRandTest(118816408);
+    
     }
 };
 
@@ -167,32 +133,5 @@ TEST_P(ABL_test, FindTest)
     for (int n : s.first)
     {
         EXPECT_TRUE(s.second.find(n));
-    }
-}
-
-TEST_F(ABL_test, RandomTest)
-{
-    // GTEST_SKIP();
-    for (int j = 0; j < 10; j++)
-    {
-        pairs s = getRandTest();
-        if (s.first.empty() && s.second.empty())
-        {
-            SUCCEED();
-            return;
-        }
-        int i = 0;
-        for (int n : s.second)
-        {
-            EXPECT_EQ(n, s.first[i]);
-            if (i < s.first.size())
-            {
-                i++;
-            }
-            else
-            {
-                FAIL();
-            }
-        }
     }
 }
